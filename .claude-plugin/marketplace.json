@@ -1,0 +1,14 @@
+{
+  "name": "doodle-diorama",
+  "description": "Doodle Diorama: flat doodle people in lit 3D places, as finished vertical shorts",
+  "owner": { "name": "O.T CLIPS" },
+  "plugins": [
+    {
+      "name": "doodle-diorama",
+      "source": "./plugins/doodle-diorama",
+      "description": "From a topic or a story to a finished vertical short in the Doodle Diorama style: script, narrator with emotion tags, 3D places, acting doodle people, captions, music, sounds.",
+      "category": "design",
+      "tags": ["animation", "video", "shorts"]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+name: works on Windows, Mac and Linux
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/**", ".github/workflows/test.yml"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.14" }
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      ENGINE: plugins/doodle-diorama/skills/clip/engine
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: A home with a space and Arabic letters (Windows)
+        if: runner.os == 'Windows'
+        run: echo "DOODLE_HOME=$(pwd -W)/محمد علي/doodle-diorama" >> "$GITHUB_ENV"
+      - name: Libraries for the browser (Linux)
+        if: runner.os == 'Linux'
+        run: pip install playwright==1.62.0 && python -m playwright install-deps chromium
+      - name: Set everything up and draw the proof picture
+        run: python $ENGINE/install.py
+      - name: The start clip, timing, one picture and the sound
+        run: |
+          python $ENGINE/make.py clip new
+          python $ENGINE/make.py clip draft
+          python $ENGINE/make.py clip plan
+          python $ENGINE/make.py clip look 1.2 --w 300
+          python $ENGINE/make.py clip sound
+      - name: Collect the pictures
+        if: always()
+        run: mkdir -p clip/out && cp "${DOODLE_HOME:-$HOME/.cache/doodle-diorama}/proof-here.jpg" clip/out/ || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}-${{ matrix.python }}
+          path: clip/out/*.jpg
+          if-no-files-found: ignore

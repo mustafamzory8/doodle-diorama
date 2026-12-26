@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "doodle-diorama",
+  "displayName": "Doodle Diorama",
+  "version": "1.0.0",
+  "description": "Makes finished vertical shorts: flat hand-drawn doodle people act inside lit 3D places, with an AI narrator from ElevenLabs, word captions, its own music and sounds. From a story to the mp4, all drawn by code on your computer.",
+  "icon": "./icon.png",
+  "author": {
+    "name": "O.T CLIPS"
+  },
+  "homepage": "https://github.com/mustafamzory8/doodle-diorama",
+  "repository": "https://github.com/mustafamzory8/doodle-diorama",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/mustafamzory8/doodle-diorama#privacy",
+  "keywords": [
+    "animation",
+    "video",
+    "shorts",
+    "reels",
+    "tiktok",
+    "doodle",
+    "cartoon",
+    "3d",
+    "webgl",
+    "narration",
+    "elevenlabs",
+    "storytelling"
+  ],
+  "network": {
+    "hosts": [
+      "api.us.elevenlabs.io",
+      "api.elevenlabs.io",
+      "*.elevenlabsusercontent.com",
+      "elevenlabsusercontent.com",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "cdn.playwright.dev",
+      "playwright.download.prss.microsoft.com",
+      "alphacephei.com"
+    ]
+  }
+}

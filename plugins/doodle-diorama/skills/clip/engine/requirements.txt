@@ -1,0 +1,7 @@
+# everything the kit needs from Python. install.py puts it into an own folder, nothing else on the computer is touched
+playwright==1.62.0
+numpy>=1.26,<3
+Pillow>=10.1
+vosk>=0.3.44,<0.4
+imageio-ffmpeg>=0.5.1,<1
+certifi

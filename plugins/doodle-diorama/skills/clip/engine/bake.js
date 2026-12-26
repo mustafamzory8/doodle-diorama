@@ -1,0 +1,7 @@
+'use strict';
+// node bake.js FOLDER [size] [names...]: paints the materials once and keeps them as files (about 2.8 MB each). Only missing or changed ones are made
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), dir = process.argv[2], size = +(process.argv[3] || 512), src = fs.readFileSync(path.join(__dirname, 'mats.js'), 'utf8');
+const ctx = new Function('module', fs.readFileSync(path.join(__dirname, 'mesh.js'), 'utf8') + '\n' + src + '\n;return { R: RECIPES, make: makeMaterials, chain };')({ exports: {} }); // one plain function: much faster than a separate context
+const names = process.argv.slice(4).length ? process.argv.slice(4) : Object.keys(ctx.R); fs.mkdirSync(dir, { recursive: true }); const head = src.slice(0, src.indexOf('const RECIPES'));
+for (const n of names) { if (!ctx.R[n]) { console.log('no recipe: ' + n); process.exitCode = 1; continue; } const key = crypto.createHash('md5').update(head + ctx.R[n].f + ctx.R[n].bump + size).digest('hex').slice(0, 10), f = path.join(dir, n + '-' + size + '-' + key + '.bin'); if (fs.existsSync(f)) continue; for (const o of fs.readdirSync(dir)) if (o.startsWith(n + '-' + size + '-')) fs.unlinkSync(path.join(dir, o)); const t = Date.now(); fs.writeFileSync(f, ctx.chain(ctx.make([n], size)[0])); console.log(n, Date.now() - t, 'ms'); }
+fs.writeFileSync(path.join(dir, 'names.json'), JSON.stringify(Object.keys(ctx.R)));
