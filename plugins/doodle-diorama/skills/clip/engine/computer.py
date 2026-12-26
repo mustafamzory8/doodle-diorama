@@ -113,7 +113,7 @@ def browser(pw, say=False):  # a hidden Chromium whose WebGL2 really works; the 
         for way in order:
             try: b = pw.chromium.launch(channel=channel, headless=True, args=[*WAYS[way], *BASE])
             except Exception as e:
-                why.append(f"{channel}: {' '.join(re.sub('[\u2550-\u256c]', ' ', str(e)).split())[:600]}")  # playwright draws a box around its text
+                text = " ".join(re.sub("[\u2550-\u256c]", " ", str(e)).split())[:600]; why.append(f"{channel}: {text}")  # playwright draws a box around its text
                 if "xecutable" in str(e) or "not found" in str(e).lower() or "is not installed" in str(e).lower(): break
                 continue
             try: pg = b.new_page(); r = pg.evaluate(TEST); pg.close()

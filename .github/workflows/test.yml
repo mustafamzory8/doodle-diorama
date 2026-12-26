@@ -37,12 +37,13 @@ jobs:
         run: pip install playwright==1.62.0 && python -m playwright install-deps chromium
       - name: Set everything up and draw the proof picture
         run: python $ENGINE/install.py
-      - name: The start clip, timing, one picture and the sound
+      - name: The start clip, timing, one picture, the check and the sound
         run: |
           python $ENGINE/make.py clip new
           python $ENGINE/make.py clip draft
           python $ENGINE/make.py clip plan
           python $ENGINE/make.py clip look 1.2 --w 300
+          python $ENGINE/make.py clip check
           python $ENGINE/make.py clip sound
       - name: Collect the pictures
         if: always()
