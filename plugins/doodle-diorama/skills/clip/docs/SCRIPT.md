@@ -121,6 +121,8 @@ One sentence is one to three shots of 2 to 3 seconds (in clips under 25 s 1.2 to
 - The hero is "he" or "she". As soon as a second person is in the sentence, the hero gets one noun that says what he IS ("the swindler"), never what he plays ("the official"). A disguise is a noun only while he wears it.
 - Heat, time, force, "many": see "Showing an invisible thing" in `SHOTS.md`. Three of its ten special pictures in every clip.
 - The face changes on the word that hurts.
+- The verb is played as it is said, only the thing may be the joke: "counting" counts coins, "writes" moves a pen along a line and does not tick a box.
+- For "nobody", "anyone" or "a soul" take somebody the viewer knows already (the wife who had asked the question). A new face in the last second of a shot asks "who is that?" and gets no answer.
 
 ## 10. Titles
 3 to 8 words, about 32 letters, a promise without the answer.

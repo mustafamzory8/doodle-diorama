@@ -13,6 +13,7 @@ const plinth = () => ({ movers: [{ g: STAGE.sets.square.parts.plinth, copies: [{
 film({
   title: 'The Coat That Arrested a Mayor',
   music: { mood: 'sly', marks: ['2.4u', '9.3n', '12.8r', '17.45u'] },
+  rest: .72, // the last picture stays so long after the last word
   shots: [
     // 1. he falls in love with a used uniform, and is somebody else
     { say: 'He bought', set: 'rags', cam: [{ eye: [.14, 1.5, .85], at: [.3, 1.42, -1.3], fov: 46, t: .06 }, { eye: [0, 1.42, 2.95], at: [.08, 1.18, -1.4], fov: 47, t: .52, ease: 'land' }], focus: 'coat', blur: .2, creep: .05,
@@ -45,13 +46,13 @@ film({
       ]; },
       sfx: [[.02, 'pop', .3], [.09, 'pop', .3], [.16, 'pop', .3], [.23, 'pop', .3], [.3, 'pop', .3], [.12, 'steps_stone', .5], [.75, 'whoosh', .35], [1.5, 'whoosh', .3], [1.55, 'drum_roll', .16]] },
     // 4. the money goes, the receipt stays
-    { say: 'He took', set: 'cashdesk', cam: [{ eye: [-.01, 3.72, -.06], at: [-.01, .8, -.1], fov: 41, t: 0 }, { eye: [-.01, 3.62, -.06], at: [-.01, .8, -.1], fov: 41, t: .8 }, { eye: [.06, 2.4, .8], at: [.06, .8, .38], fov: 38, t: 1.36, ease: 'land' }], blur: .1, creep: .05,
+    { say: 'He took', set: 'cashdesk', cam: [{ eye: [-.01, 3.72, -.02], at: [-.01, .8, -.06], fov: 41, t: 0 }, { eye: [-.01, 3.62, -.02], at: [-.01, .8, -.06], fov: 41, t: .8 }, { eye: [.06, 2.4, .8], at: [.06, .8, .38], fov: 38, t: 1.36, ease: 'land' }], blur: .1, creep: .05,
       o: (t) => { const u = clamp((t - .72) / .5), k = u * u * (3 - 2 * u); return { box: [-1.9 * k * k - .02 * Math.sin(t * 60) * (u > 0 && u < .2 ? 1 : 0), 1.05 * k, -34 * k] }; },
       who: (t) => { const u = clamp((t - .72) / .5), k = u * u * (3 - 2 * u), r = eout(clamp((t - .12) / .34)), bx = -190 * k * k, bz = 105 * k, w = clamp((t - 1.28) / .66), p = signAt(w), go = eout(clamp((t - 1.0) / .26)); return [
         { who: 'arm', at: [0, 1.06, 0], id: 'armL', pose: { from: [-95 + bx * .4, 128], to: [lerp(-90, -44, r) + bx, lerp(110, -36, r) + bz], bend: 14, w: 1.5 } },
         { who: 'arm', at: [0, 1.06, 0], id: 'armR', pose: { from: [70 + bx * .4, 134], to: [lerp(80, 42, r) + bx, lerp(116, -34, r) + bz], bend: -14, w: 1.5 } },
-        { who: 'signature', at: [.045, .817, .5], pose: { u: w }, shadow: false }, { who: 'cap06', id: 'cap', at: [-.36, .83, 1.78], size: .56, pose: { spin: -16 } },
-        t > 1.0 && { who: 'arm', at: [.045, .835, .5], id: 'pen', pose: { from: [78, 92], to: t < 1.27 ? [lerp(74, p[0] + 1, go), lerp(70, p[1] - .5, go)] : [p[0] + 1 + 26 * Math.max(0, t - 1.98) * 6, p[1] - .5], bend: 12, hold: 'quill', a: 86, w: 1.2 } },
+        { who: 'signature', at: [.045, .817, .53], pose: { u: w }, shadow: false }, { who: 'cap06', id: 'cap', at: [-.36, .83, 1.78], size: .56, pose: { spin: -16 } },
+        t > 1.0 && { who: 'arm', at: [.045, .835, .53], id: 'pen', pose: { from: [78, 92], to: t < 1.27 ? [lerp(74, p[0] + 1, go), lerp(70, p[1] - .5, go)] : [p[0] + 1 + 26 * Math.max(0, t - 1.98) * 6, p[1] - .5], bend: 12, hold: 'quill', a: 86, w: 1.2 } },
       ].filter(Boolean); },
       sfx: [[.4, 'thud', .35], [.72, 'stone_slide', .3], [.78, 'coins', .55], [1.28, 'pen', .55], [2.0, 'pop', .2]] },
     // 5. behind the hedge a captain disappears

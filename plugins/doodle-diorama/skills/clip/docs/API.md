@@ -10,6 +10,7 @@ Plain JavaScript, no imports: every file shares one space. Order of loading: mes
 ```js
 film({
   title: 'Name', music: { mood: 'sly', marks: [7.2, 31] },      // moods and marks: see Sound
+  rest: .75,                                                     // seconds that the last picture stays after the last word (left out: as the voice file ends)
   cast: { hero: { ...CAST.monk, hat: { k: 'straw', c: '#e0b04a' } } },   // or use names of CAST directly
   people: { throne: T => [{ who: 'king', at: SETS.throne.marks.king, pose: act(T, [...]) }] },   // who is always in a place: nobody pops in or out between shots
   env: { sat: 1.1 },                                             // small change for the whole clip, optional
@@ -20,8 +21,8 @@ film({
 |---|---|
 | `say` or `at` | the words where it starts (searched forward from the shot before), or seconds. `lead` starts earlier (0.05) |
 | `set` | place |
-| `cam` | one camera, a list, a name from the place, or `(t, d) => camera`. Camera: `{ eye, at, fov, roll }`, in lists also `t` (seconds) or `u` (0..1) and `ease: 'land'` or `'line'`. `creep` 0.05 = moves on by 5 percent |
-| `come` | `'fly'` same place (0.53 s), `'fade'` other place (0.2 s), `'cut'`, `'whip'` fast turn (0.34 s), `'dive'` into the picture (0.4 s), or `{ k, d, via, side, swap }` with your own length `d`. A flight goes around heads by itself (`side: 0` = straight). In its first third the shot before goes on, then people, things and light of the new one take over inside the blur (`swap` = that share, 0.36; the light changes softly, so a flight may lead from day to night). Whip and dive use half of their time from the end of the shot before: make them short (`d: .2`) when its last word matters |
+| `cam` | one camera, a list, a name from the place, or `(t, d) => camera`. Camera: `{ eye, at, fov, roll }`, in lists also `t` (seconds or a word) or `u` (0..1 of the shot; the last one gets `u: 1`) and `ease: 'land'` or `'line'`. `creep` 0.05 = moves on by 5 percent |
+| `come` | `'fly'` same place (0.53 s), `'fade'` other place (0.2 s), `'cut'`, `'whip'` fast turn (0.34 s), `'dive'` into the picture (0.4 s), or `{ k, d, via, side, swap }` with your own length `d`. A flight goes around heads by itself (`side: 0` = straight). In its first third the shot before goes on, then people, things and light of the new one take over inside the blur (`swap` = that share, 0.36; the light changes softly, so a flight may lead from day to night). Whip and dive use half of their time from the end of the shot before: make them short (`d: .2`) when its last word matters. `dive` opens the new shot with 2.5 times its fov: for three pictures one sees everything around the new view, so behind a hole there may be nothing but the inside, with walls, floor and ceiling |
 | `who` | `(t, d, W) => [{ who, pose, at: [x, y, z], size, flip, id, lean, tint, a, shadow, minor }]`. `a` 0..1 makes a person see-through (ghost, mirror, memory). `minor: true` = may be cut off or covered. The feet stand on `y`. People of the place (`people` above) are added by themselves; `without: ['king']` sends them away for one shot |
 | `more` | `(t, d) => ({ movers, sprites, lamps })` things of this shot |
 | `o` | object or function, handed to `live(t, o)` of the place |
@@ -33,7 +34,7 @@ film({
 | `sfx`, `quiet` | `[[second, name, loudness, pan]]`; no automatic whoosh |
 | `cap` | `false` or another height 0..1 |
 
-**A word instead of a second.** Wherever a second is expected, a word that is spoken in the shot can stand: `sfx: [['spoon', 'clink', .5]]`, `cam: [{ ... }, { ..., t: 'hotel' }]`, `shake`, `flash`, `lines`, beats of `act(t, [{ t: 'spoon', face: 'shock' }])`, music marks (`marks: ['You see:n']`, searched in the whole film). `'spoon-.1'` = a tenth of a second earlier, `'tower#2'` = the second time it is said in this shot. In your own functions `W.at('spoon')` gives the second: `W` is the last value handed to `who`, `o`, `more`, `env`, `cam` (`(t, d, W)`) and `over` (`(ctx, t, d, W)`). Use words for everything that belongs to a word: the clip is built with the draft voice, and when the real voice comes with other times, all of it moves by itself. `plan` finds words that are not spoken.
+**A word instead of a second.** Wherever a second is expected, a word that is spoken in the shot can stand: `sfx: [['spoon', 'clink', .5]]`, `cam: [{ ... }, { ..., t: 'hotel' }]`, `shake`, `flash`, `lines`, beats of `act(t, [{ t: 'spoon', face: 'shock' }])`, music marks (`marks: ['You see:n']`, searched in the whole film). `'spoon-.1'` = a tenth of a second earlier, `'spoon+.2'` = a fifth later, `'tower#2'` = the second time it is said in this shot. A music mark is searched after the mark before it. What begins when a run or a fall ends hangs on the word plus the time of the way: `W.at('them') + way / speed`. In your own functions `W.at('spoon')` gives the second: `W` is the last value handed to `who`, `o`, `more`, `env`, `cam` (`(t, d, W)`) and `over` (`(ctx, t, d, W)`). Use words for everything that belongs to a word: the clip is built with the draft voice, and when the real voice comes with other times, all of it moves by itself. `plan` finds words that are not spoken, and beats of `act` that overtake each other, also with a faster or a slower voice: put them in the order in which they are said, and tie the number to a word. `check --voice 1.15` looks at the whole clip as if the voice were slower.
 
 Helpers: `smooth(a, b, x)`, `lerp`, `clamp`, `eio`, `eout`, `land`, `hash(n)`, `vnoise(x, y, z)`, `rng(seed)`, `catmull(points, n)`, `arc(cx, cy, r, from, to, n)`. `place(x, y, z, ry, rx, rz, s)` = where a moving part stands (degrees; `s` a number or [x, y, z]).
 
@@ -66,7 +67,7 @@ Pictures: `const n = art('sign', (x, w, h) => { ... })` draws 1024 x 1024 with C
 |---|---|
 | Key light | `key` colour, `keyPower` 1.2 to 2.6, `keyDir` direction to the light, `shadowSize` metres around the view (small = sharper), `softness` 0.5 to 3, `shadowAt` |
 | Fill | `ambTop`, `ambBottom`, `ambPower` 0.4 to 0.9, `rim`, `rimPower`, `ao` 1.5, `aoRadius` |
-| Air | `fog`, `fogDensity` 0.002 to 0.03, `fogStart`, `fogHeight`, `fogSun`; `air: { shafts: 0.006 to 0.05, reach, lamps: 0.2 to 1, focus }` |
+| Air | `fog`, `fogDensity` 0.002 to 0.03, `fogStart`, `fogHeight`, `fogSun`; `air: { shafts: 0.006 to 0.05, reach, lamps: 0.2 to 1, focus }`. `air.lamps` is the haze of every lamp of the place, also of one with `glow: 0`: when a lamp hangs before a face or a sign, `air: { lamps: 0 }` |
 | Sky | `sky: { top, mid, hor, sun, sunDir, sunSize, sunPower, rays: 0..1, stars: 0..1, clouds: 0..1, cloud, cloudScale, horizon, glow }` |
 | Drawing | `ink` 1.5 painted, 3 comic, `inkColor`, `edge` light line beside the ink 0.5, `bumps` 1, `cel` 0.65 (1 = hard comic light), `wind` |
 | Picture | `exposure`, `bloom` 0.2, `bloomFrom`, `sat` 1.12, `contrast` 0.16, `lift` colour of the darkest parts, `gain`, `vignette` 0.38, `focus: { z, clear, blur }`, `samples` 4 |
@@ -110,6 +111,8 @@ HATS.spike = { top: 28, side: 12, d(h, o) { HATS.bowler.d(h, { c: '#302e40' }); 
 ```
 - `lean` turns around the feet. A thing that tumbles through the air wants `pose: { spin: degrees }`: it turns around its middle (or `pivot: [x, y]` in cm).
 - What a hand holds has the hand at 0,0, and the black dot of the hand is painted on top of it. So 0,0 lies on the rim, the handle or the lower corner of your thing, never in its opening, its writing or its face: a hat held out with the dot in the middle is an eye.
+- What a hand puts down exists twice, flat in `THINGS` and as a body in the place: the same outline, colour and length in centimetres, and they change places in the picture in which the hand still covers the handle. A ready pair: `hold: 'spoon'` and `P.spoon`. Never take a similar thing from the catalogue for one of the two.
+- A paper that lies on a table all the time is a part of the place (`P.lay`, `m.box`), not a figure of `who`. A figure can lie too: `{ who: 'note', at, right: [1, 0, 0], up: [0, 0, -1] }`.
 - Money, uniforms and calendars belong to the country and the year of the story: `hold: { k: 'cash', text: 'F', c: '#c9a8d8' }` for francs.
 - Seen from above (camera steeper than 53 degrees) arms and flat things lie level on the table at the height `at[1]`, also when the camera is tilted; people turn to the lens.
 - Sheets and newspapers: draw them shifted so that a lower corner lies on the hand, or give the thing `g2: [42, 26]` (cm from the middle to the hands) and use `armR: { k: 'read', hold: 'paper' }, armL: 'help'`: both hands hold it. `flat: 1` keeps writing readable.
@@ -127,7 +130,7 @@ movement whoosh swish arrow whip · small pop click tick clock tap knock · blow
 Music: `music: { mood: 'sly', marks: [7.2, '31r'] }`. Moods sly wonder tense funny sad epic calm. At every mark the music changes: a plain number lets the composer choose, `31r` = half a bar of rest just before it (for the punch line), `31u` = up, `31n` = new part. Marks need 1.2 s to each other, to the start and to the end.
 
 ## 5. Things for places
-`P.name(m, x, y, z, { options })` = things people make (178), `N.name(...)` = outdoors (77). First the mesh, then the point where it stands (hanging things: the lower edge), the front looks to +z. All look good without options and all know `ry rx rz` (degrees), `s` (size), `seed` (copies differ), `c c2 c3` (colours).
+`P.name(m, x, y, z, { options })` = things people make (179), `N.name(...)` = outdoors (77). First the mesh, then the point where it stands (hanging things: the lower edge), the front looks to +z. All look good without options and all know `ry rx rz` (degrees), `s` (size), `seed` (copies differ), `c c2 c3` (colours).
 
 ```js
 build(m, art) {
@@ -170,6 +173,8 @@ live(t, o) { return P.shine(this.L, t, { on: o.on, dust: { n: 80, box: [-3, .2, 
 
 Free floor, for own things in ready places (metres): `throne` nave x -2.2 to 2.2, z -3 to 7, steps begin at z -3.2, dais y 0.684 around z -4.7, windows at x -5. `office` room x -4.2 to 4.2, z -4.5 to 4.5, front of the desk z -1.27, floor before it z -1 to 3. `shop` room x -3.8 to 3.8, z -4 to 4, counter z -1.9, front window x -2.75 to 0.25 at z 4, door x 1.95, floor x -2.4 to 1.2, z -1 to 3.2, pavement outside z 4.4 to 7. `head` floor radius 2, desk z -1.2, eyes at y 1.6. `slice` surface y 0.04, z -0.3 to -4, front of the cut z 0. Outdoors the ground is not flat: take the height from `marks`, or `y` of the nearest mark.
 
+Everything that only one place needs (painting functions, lists) belongs inside its `SETS.name = { ... }`: what stands outside counts for every shot, and a new cloud colour renders all of them again.
+
 Take a ready place for at most half of the shots of a clip: own places make a clip its own. Four own places built from these parts: `example/the-coat/sets.js`. Ready places changed (a stand in the shop, a comet in the night sky): `example/comet-pills/sets.js`.
 
 ## 7. Small tests without a film
@@ -178,4 +183,8 @@ Before a new place or person goes into the film, look at it alone. A file with t
 SCENES.cellar_wide = { set: 'cellar', cam: 'wide', o: { lamp: 1 }, env: {}, t: .5, figs: [{ who: 'king', at: [0, 0, 0], pose: { face: 'smug' } }] };     // a rendered picture
 SHEETS.people = { w: 1200, h: 500, draw(x) { ['hero', 'villain'].forEach((k, i) => { x.save(); x.translate(200 + i * 300, 440); x.scale(2, 2); drawFigure(x, CAST[k], { face: 'sly' }, 0); x.restore(); }); } };      // a flat drawing
 ```
+**What would a stranger call it?** Everything that was drawn only for this story comes alone on one sheet, without its writing, 120 pixels high and from the angle of its shot. Write beside each thing the word a stranger would say, and draw it again if that is not the word of the script: yellow soup in a white spoon is a fried egg, a purse held upside down is a road sign, a top hat from above is a cake.
+
+**Where is it in the picture?** `python ENGINE/make.py FOLDER where 12.3,s5` prints faces, hands and held things, 0..1 across and down, in a second and without the browser; `where 12.3 cup=.3,.8,1` adds a point of the place. Fit people into the narrow frame with it, then look at the picture.
+
 `who` is a name of `CAST`, also of your own people and flat things. `python ENGINE/snap.py OUT.jpg FOLDER/sets.js FOLDER/try.js [--only cellar_wide] [--scale .5] [--n 4] [--cols 4]`

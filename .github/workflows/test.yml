@@ -42,6 +42,7 @@ jobs:
           python $ENGINE/make.py clip new
           python $ENGINE/make.py clip draft
           python $ENGINE/make.py clip plan
+          python $ENGINE/make.py clip where 1.2,s2
           python $ENGINE/make.py clip look 1.2 --w 300
           python $ENGINE/make.py clip check
           python $ENGINE/make.py clip sound

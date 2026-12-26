@@ -5,6 +5,8 @@
 Flat, hand-drawn doodle people act inside deep, warmly lit 3D places. One fast narrator, captions on every word, a flying camera, its own music and sounds.</p>
 
 <p align="center"><img src="media/comet.webp" alt="The Pills Against the Comet, 12 seconds" width="270">&nbsp;&nbsp;&nbsp;<img src="media/coat.webp" alt="The Coat That Arrested a Mayor" width="270"></p>
+<p align="center">With sound: <a href="https://github.com/mustafamzory8/doodle-diorama/releases/latest/download/comet-pills.mp4">The Pills Against the Comet</a> (12 s) &nbsp;·&nbsp; <a href="https://github.com/mustafamzory8/doodle-diorama/releases/latest/download/the-coat.mp4">The Coat That Arrested a Mayor</a> (19 s)</p>
+<p align="center"><a href="https://github.com/mustafamzory8/doodle-diorama/actions/workflows/test.yml"><img src="https://github.com/mustafamzory8/doodle-diorama/actions/workflows/test.yml/badge.svg" alt="works on Windows, Mac and Linux"></a></p>
 
 Doodle Diorama is a plugin for [Claude Code](https://code.claude.com). Everything in the picture is drawn by code on your own computer: no AI video, no stock footage, no editing program. The script is checked against sources, the narrator is a natural AI voice from ElevenLabs, and the clip is as long as the story needs, not a second longer.
 
@@ -43,7 +45,7 @@ The first time, Claude sets up everything that is needed by itself (one command,
 
 | | |
 |---|---|
-| **Claude Code** on your own computer | terminal, the Code tab of the desktop app, or VS Code. Windows 10 and 11, macOS 14 or newer, Linux (Ubuntu 22.04, Debian 12 or newer). Made and tested on Windows 10; Mac and Linux are covered by the automatic test of this repository |
+| **Claude Code** on your own computer | terminal, the Code tab of the desktop app, or VS Code. Windows 10 and 11, macOS 14 or newer, Linux (Ubuntu 22.04, Debian 12 or newer). Made on Windows 10; every version is tested here automatically on Windows, on a Mac with an Apple chip and on Linux |
 | **Python 3.10 to 3.14**, 64 bit | everything else (ffmpeg, speech model, fonts, materials) is downloaded by the plugin into a folder of its own, `.cache/doodle-diorama` in your home; only the hidden browser goes where Playwright keeps it |
 | **ElevenLabs account** | for the narrator Jarnathan from their voice library. Any paid plan, Starter is enough; also needed if you want to earn money with the clips. A 20 second clip costs about 500 credits, a minute about 1,500 (two takes, the better one is used). Claude tells you the price before |
 | **Space and memory** | 2 GB free on the disk, 4 GB of memory, better 8 |
@@ -55,12 +57,12 @@ The first time, Claude sets up everything that is needed by itself (one command,
 <p align="center"><img src="media/people.jpg" alt="Some of the 70 people" width="80%"></p>
 
 - **Renderer** of its own (WebGL2): normal and roughness maps, soft shadows, ambient occlusion, light shafts, glowing bloom, motion blur, depth of field, ACES tone mapping, ink lines
-- **70 people** with 39 faces, 50 arm poses, 70 hats and hair styles, 50 costumes and 96 things for the hand, all of them acting on the spoken words
+- **70 people** with 39 faces, 50 arm poses, 70 hats and hair styles, 50 costumes and 97 things for the hand, all of them acting on the spoken words
 - **250 things and nine ready places**: throne hall, office, shop, sunset hill, village at night, country road, ship in a storm, a ground cut open, the inside of a head
 - **Ten special pictures**: cut open, glowing line, desk from above, ghost, wish, x-ray, and more
 - **Narrator** Jarnathan with **automatic emotion tags**, the better of two takes, pace and pauses set by themselves
 - **Sound** made from numbers: 140 effects, seven moods of music, mixed to -14 LUFS
-- **A strict check** that measures what a tired eye forgets: a face hidden behind a hand, a lamp or a table, writing that nobody can read, a flight that begins with a jump, a last view that does not rest. Claude repairs it before you see the clip
+- **A strict check** that measures what a tired eye forgets: a face that is smeared or hidden behind a hand, a lamp or a table, writing that nobody can read or that lies under the captions, somebody who jumps during a flight, a last view that does not rest, and what goes wrong when the voice speaks slower. Claude repairs it before you see the clip
 - **The craft**, written down: how such stories are built, how long they may be, which picture tells what, 41 checked ideas with sources
 - **Two complete clips** with all their files, to learn from and to test with
 
@@ -72,7 +74,7 @@ The first time, Claude sets up everything that is needed by itself (one command,
 | 19 s | 570 | 11 minutes |
 | 60 s | 1800 | about 35 minutes |
 
-A newer computer is faster: the set-up measures yours and tells you. Before the drawing, Claude needs an hour or more for script, places, acting and repairs, for a whole minute of film two to three hours. That is a lot of work: on a small plan it can reach the usage limit. Claude keeps a progress file, so say *"go on"* after the pause.
+A newer computer is much faster: on a Mac with an Apple chip the automatic test measured 0.1 s for a picture, so a whole minute of film takes about five minutes. The set-up measures yours and tells you. Before the drawing, Claude needs an hour or more for script, places, acting and repairs, for a whole minute of film two to three hours. That is a lot of work: on a small plan it can reach the usage limit. Claude keeps a progress file, so say *"go on"* after the pause.
 
 **For the same quality** choose the strongest model you have (`/model`): the examples were made with Claude Opus. A small model makes simpler clips.
 

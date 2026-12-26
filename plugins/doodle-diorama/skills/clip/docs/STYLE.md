@@ -28,6 +28,8 @@ Skin colour stays white except for a reason: red or purple = rage, blue = cold, 
 - Rage: head turns red to purple in 0.3 s, white steam puffs left and right, teeth, brows as a V. More: jagged red lightning around the head, cracks in the wall.
 - Fear: ring eyes, one blue sweat drop, white shock lines behind the head for 0.3 s.
 - Extras in the background act too (they laugh, point, fall asleep), only smaller.
+- worried, surprised, shock and scared have the same ring eyes: one after the other they are ONE face for the viewer, although `check` counts each as a change. After ring eyes comes a look with lids, with lines, or a laugh.
+- Who speaks has a listener in the picture, at least a cap at the edge, and turns to that side. A back that stands at the edge covers empty floor, never an eye of somebody who acts.
 
 ## 2. Places
 - Real depth: something large and out of focus at the edge close to the lens, the people in the middle, a readable background, and air between them.
@@ -75,12 +77,12 @@ Skin colour stays white except for a reason: red or purple = rage, blue = cold, 
 
 ## 4. Where the eye goes
 - **One look, one thing.** At every moment one thing is new, and it is the largest, the brightest or the only moving thing in the picture. The thing the word names is bigger and nearer than others of its kind: with two spoons in the picture the eye takes the wrong one.
-- A gag needs 0.8 s alone. One gag and one reaction in a shot of 2 s, two in a shot of 3 s. The next begins when the first has rested for 0.3 s, at another spot and in another colour. More is not richer: then nobody sees any of them.
+- A gag needs 0.8 s alone, counted BACK from the end of its shot: what belongs to the last word of a shot comes one word earlier. A state that is about to change (a policeman sleeps, then he wakes up) needs 0.5 s after the landing of the camera before it changes. One gag and one reaction in a shot of 2 s, two in a shot of 3 s. The next begins when the first has rested for 0.3 s, at another spot and in another colour. More is not richer: then nobody sees any of them.
 - The point of a sentence happens on its word, in the middle of the picture, with the whole face or the whole thing inside.
 
 ## 5. Captions
 White, very heavy wide sans, thick black outline, small dark shadow below. Centre at 70.4 percent of the height, letters about 53 px high. 1.3 words on average, never more than three, exactly when they are spoken, hard switch without any animation. Spelling and punctuation as in the script.
-The band from 0.67 to 0.74 of the height belongs to them in every second of the clip: no face, no writing and not the thing the sentence is about may rest there. A newspaper that sinks stops above the band or goes down behind the table; a hole, a hand or a coin that matters sits at half height.
+The band from 0.67 to 0.74 of the height belongs to them in every second of the clip: no face, no writing and not the thing the sentence is about may rest there. A newspaper that sinks stops above the band or goes down behind the table; a hole, a hand or a coin that matters sits at half height. The same holds for writing that lies flat on a desk, and most of all for the last line: under the last words there is a plain surface. Give a paper a plain stripe where the caption will be, like the receipt in `example/the-coat`; `check` names the words that are covered.
 
 ## 6. Time
 | | full story | middle | small story |
@@ -91,7 +93,7 @@ The band from 0.67 to 0.74 of the height belongs to them in every second of the 
 | Shots | 24 to 40 | 11 to 23 | 7 to 11, 1.2 to 2 s each |
 The first word is spoken in the first picture. No title, no logo, no fade in. The first picture is also the cover: sharp, one thing, readable.
 
-**The ending.** The last view has landed before the last word begins or while it is spoken, and then it stands still, at least 1.2 s (0.6 s in clips under 25 s). It shows one person, one thing and one change: no second movement of the camera, nothing new in the last second. If the last line is written on paper, the paper gets the first half of the line and a face gets the last word. After the last word 0.6 to 0.8 s remain when there is something to see (the voice step leaves only 0.3: raise `duration` in `words.json`, then make the sound again). The last picture leads back to the first by the same thing and the same light.
+**The ending.** The last view has landed before the last word begins or while it is spoken, and then it stands still, at least 1.2 s (0.6 s in clips under 25 s). It shows one person, one thing and one change: no second movement of the camera, nothing new in the last second. If the last line is written on paper, the paper gets the first half of the line and a face gets the last word; then the paper shows only the question or a harmless joke, never the answer. After the last word 0.6 to 0.8 s remain when there is something to see: `rest: .75` behind the title in `film({ ... })`, then make the sound again (without it the voice step leaves only 0.3). The last picture leads back to the first by the same thing and the same light.
 
 ## 7. How full it is: what the two examples really do (counted)
 This is the part that a first clip usually misses. `make.py FOLDER check` counts it for you.

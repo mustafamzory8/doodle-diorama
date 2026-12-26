@@ -11,7 +11,7 @@ Positions for a standing person at `[x, 0, z]` who looks to the camera (head mid
 | medium | 2.8 to 3.4 m, 1.35 high | 1.2 high | 40 | 60 to 75 percent |
 | close | 1.5 to 1.9 m, 1.45 high | 1.42 high | 36 | head 35 to 45 percent of the width |
 | low hero | 2.6 m, 0.5 high | 1.35 high | 46 | looks big, sky behind |
-| over the shoulder | 0.9 m behind and 0.35 beside a second person, 1.75 high | the other face | 42 | back of a head fills a third, soft |
+| over the shoulder | 0.9 m behind and 0.6 to 0.7 beside a second person, 1.75 high | the other face | 42 | back of a head fills a third, soft. Seen from the lens the two heads are at least 22 degrees apart, else one covers the other face |
 | from above | 3 m straight above the desk | desk | 34 | things on the table |
 
 Leave the head above 62 percent of the picture height: the caption sits at 70.
@@ -27,7 +27,9 @@ Leave the head above 62 percent of the picture height: the caption sits at 70.
 ```
 Wrong: camera inside furniture (look at `sheets`), a flight longer than 0.7 s, two flights within one second, a fov above 60 except in `dive`.
 
-**What a flight does.** For its first third (0.2 s) the shot before goes on: its people, things and light. Only when the camera is fast the new shot takes over, inside the blur, so nothing jumps while the picture still stands. So a flight can also carry a new light (day to night), another pose, a changed table. And so nothing that matters may happen in the first 0.2 s of the new shot: nobody would see it. Whoever is new and important comes in after that, from the edge, from below or out of a hand. `come: { k: 'fly', swap: 0 }` = the new shot at once. `make.py FOLDER joins` shows every flight picture by picture.
+**Moving together.** Whoever runs beside a travelling camera stays clear by himself while the ground flies past: let `at` of the person and `eye` and `at` of the camera be the same function of the word times. Whoever STANDS while the camera travels past is smeared: pass a face that has to be read with at most 0.3 m a second. A long way is often clearer from a camera that stands, with start and goal in one picture and somebody running through it.
+
+**What a flight does.** For its first third (0.2 s) the shot before goes on: its people, things and light. Only when the camera is fast the new shot takes over, inside the blur, so nothing jumps while the picture still stands. So a flight can also carry a new light (day to night), another pose, a changed table. And so nothing that matters may happen in the first 0.2 s of the new shot: nobody would see it. Whoever is new and important comes in after that, from the edge, from below or out of a hand. Whoever was in the old shot and is not in the new one melts away while the camera lands. All this works when the camera travels more than about 1 m. In a shorter flight everything large that is missing or new in the next shot (a newspaper, a sheet, a head from behind) leaves or comes by a movement of its own, and a thing that changes its shape (a suitcase that gets legs) changes inside smoke that covers all of it; `check` says when such a jump can be seen. `come: { k: 'fly', swap: 0 }` = the new shot at once. `make.py FOLDER joins` shows every flight picture by picture.
 
 ## People
 ```js
@@ -48,12 +50,12 @@ They come back in almost every clip of this kind. Take at least three for each c
 
 | # | Picture | How |
 |---|---|---|
-| 1 | **Cut open**: the ground in coloured layers, things buried in them, normal life on top | place `slice` with a small room under the earth (`marks.surface second room`): `cam: [{ ...SETS.slice.cams.top }, { ...SETS.slice.cams.wide, ease: 'land' }]`. Your own cut in any place: `X.slice(m, x, y, z, { layers: [{ h, c, m, pebbles }], room: { x, w, h, layer }, finds })` |
+| 1 | **Cut open**: the ground in coloured layers, things buried in them, normal life on top | place `slice` with a small room under the earth (`marks.surface second room`): `cam: [{ ...SETS.slice.cams.top }, { ...SETS.slice.cams.wide, ease: 'land' }]`. Your own cut in any place: `X.slice(m, x, y, z, { layers: [{ h, c, m, pebbles }], room: { x, w, h, layer }, finds })`. The skin of the cut thing stays in the picture left and right, in front of the flesh, at least 5 percent of the width each, in the colour it had before the cut: an apple whose red lies outside of the frame is a white house |
 | 2 | **Glowing line**: heat, force, a crack, a way. Colour tells the state | in `slice`: `o: t => ({ crack: t / .7 })`. Anywhere: `more: t => X.crack(t, u, points)`, jagged points from `X.path(a, b)` |
-| 3 | **From above on a desk**: photos, cards, coins and one long black arm | camera 3 to 3.7 m straight above, `who: 'arm'` with `from`, `to`, `hold`. See `cashdesk` in `example/the-coat/sets.js` |
+| 3 | **From above on a desk**: photos, cards, coins and one long black arm | camera 3 to 3.7 m straight above, `who: 'arm'` with `from`, `to`, `hold`. See `cashdesk` in `example/the-coat/sets.js`. An arm that waits is not there: return it from 0.2 s before its word, else its hand sits at the edge as a black ball. A thing that is known by its outline (a hat, a bottle, a small tower) is shown from at most 45 degrees above: a top hat from straight above is a cake |
 | 4 | **Over the shoulder**: a large soft back of a head | person one `pose: { back: true }, minor: true`, 0.9 to 1.6 m before the lens, `focus` on person two |
 | 5 | **Hole in the dark**: black with a round light | `over: (x, t) => X.hole(x, radius, 540, 800)` |
-| 6 | **Ghost**: what is only talked about ("if", "imagine") is pale and see-through | `X.ghost({ who, at, pose }, .45)` in `who` |
+| 6 | **Ghost**: what is only talked about ("if", "imagine") is pale and see-through | `X.ghost({ who, at, pose }, .45)` in `who`, `.8` when the face has to act. Behind him a middle blue or something dark, never white: there his face is lost |
 | 7 | **Wish**: two seconds of the hero's silly dream life | `env: X.WISH`, crown and sunglasses, then a hard cut back to something sad. Outdoors in the sun `X.WISH_OUT`, else the picture burns out. Memory: `env: X.MEMORY` |
 | 8 | **Same frame, one change** | the same `cam` again with `come: 'cut'`; only the light, the calendar or one person is different |
 | 9 | **Inside**: a glowing body, a machine as a drawing of light, the control room behind the eyes | `pose: { xray: { nerve: t } }`; `env: X.BLUEPRINT` in any place; place `head` with `o: { view: 'city', shut: 0..1 }` (the eyelids), looks `panic asleep` |
@@ -69,6 +71,7 @@ A flight gets a whoosh by itself. Add one sound for each thing that lands, opens
 Half the width of the picture = distance x tan(fov / 2) x 0.5625. At 46 degrees: 0.6 m at 2.5 m, 0.72 m at 3 m, 1.0 m at 4.2 m. A head is 0.61 m wide, a hat 0.75.
 - Two people side by side: 0.45 m left and right of the middle, camera 3.2 m away. A third one stands behind them in the gap, or cut by the edge with `minor: true`.
 - Put the person who acts in front and to one side, what he points at behind and higher (the mayor hangs 0.4 m above the soldiers). Then no head hides another.
+- Three or more who come towards the lens walk as a wedge: the main person in the middle in front, the others one step back at both sides, raised arms on the outer side. The gap behind two people closes when they come nearer.
 - Rows of people: from eye height one sees two faces. Lift the camera to 2.4 m (hall) or 3.7 m (square) and look down: the rows separate.
 - Before a flight the camera needs 1.5 m of air before every face it passes.
 
@@ -108,8 +111,15 @@ A Claude that knew nothing but these documents made 55 seconds in one go. Anothe
 7. **The same extra twice under two names,** three seconds apart.
 All of it was visible on the author's own sheets. Therefore the questions in `SKILL.md` are answered for every single shot, in writing.
 
+The clip was repaired and judged once more: now on the level of the examples in story, jokes, places and camera, half a step below in the finish. What was left:
+8. **The spoon was a fried egg.** Yellow soup in a white spoon, and in the hand another spoon than on the table. The author knew what it was; nobody had looked at it alone.
+9. **Four jokes stood only in the shot list**: a waiter who faints behind a hat, a policeman who sleeps for 0.15 s, painters 4 percent wide, a sign that is whole for 0.3 s.
+10. **Cloth went through wood**, and torn scraps of it hung beside two faces.
+11. **The last line lay on the writing of a form.**
+
 ## What goes wrong most often
-- A sheet, letter or bill in the hand never covers a face, least of all of the one who speaks, and nothing that happens behind it. Its upper edge stays below the chin (1.26 m above the feet standing, 1.0 m sitting), or the arm is stretched to the outer side of the picture. No room for that? First the sheet alone for 0.4 s, then it sinks and the face speaks.
+- A sheet, letter or bill in the hand never covers a face, least of all of the one who speaks, and nothing that happens behind it. Its upper edge stays below the chin (1.26 m above the feet standing, 1.0 m sitting), or the arm is stretched to the outer side of the picture. No room for that? First the sheet alone for 0.4 s, then it sinks and the face speaks. The same holds for a thin tip: a spire, a pen or a flag pole that ends between moustache and chin hides one percent of the face and all of its expression.
+- Cloth that moves needs air: the height of its waves and 3 cm more between it and every board, and it is lifted away from the wood, never through it. A flat disc on a round body lies 2 cm in front of it, else the body pokes through its middle.
 - People are flat cards: a table, a bed or a fence in the same depth cuts a step out of them. Beside a round table with the middle at depth z and radius r a person stands at z + r + 0.15 or z - r - 0.15, or r + 0.3 to the side. Behind a window 0.3 m behind its bars, with the eyes between two bars. `check` finds it ("something goes through ...").
 - Text on things is mirrored: `flat: 1` in the thing.
 - White paper, stone and steps at noon burn out: give them a middle tone (`#a8967c`), the light does the rest.

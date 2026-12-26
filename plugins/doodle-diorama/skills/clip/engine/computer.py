@@ -86,7 +86,7 @@ class Turn:  # one hidden browser at a time, for every clip and every copy of th
                 else: import fcntl; fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 return self
             except OSError:
-                if time.time() - t0 > 540: sys.exit("nobody gave the browser free for nine minutes, try again")
+                if time.time() - t0 > 540: sys.exit("another picture or render of this kit has had the browser for nine minutes. Nothing is broken: start this step again, best in the background. The steps plan and where need no browser")
                 if not said: print("waiting for the browser of another render ...", flush=True); said = True
                 time.sleep(1.5)
 

@@ -9,11 +9,13 @@ FOLDER holds one clip:   script.txt  only the spoken words      film.js  its sho
   take FILE|URL ..  finished takes (own recording, or from the connector): measures them, uses the best one, takes out the pauses, sets the pace, writes voice.wav and words.json      [--use 2] [--speed 3.75] [--keep] leaves the pace alone
   draft             a free computer voice and its words.json, only for trying out the timing (never for the finished clip)      [--speed 3.75] words a second
   words             only for a voice.mp3 or voice.wav that was put there by hand: -> words.json (listens on this computer, nothing is uploaded)      [--again]
-  plan              list of shots with their times and captions
+  plan              list of shots with their times and captions, typing mistakes, and what is not tied to its word (tried with a faster and a slower voice). Takes a second, needs no browser
+  where 12.3,s5     where faces, hands and held things are in the picture, 0..1 across and down, also: where 3-4, where 12.3 cup=.3,.8,1 for a point of the place. Takes a second, needs no browser
   look 1.2,3.4      single moments side by side -> out/look.jpg         [--cols 6] [--w 300] [--full] also: look s4 = three moments of shot 4, look 3.5-5 = ten pictures a second: the only way to see how something MOVES
   sheets [0-9]      three moments of every shot with the spoken words -> out/sheet-*.jpg
   joins             where the sheets never look and most mistakes sit: the first 0.6 s, the last 1.5 s and every flight picture by picture -> out/joins-*.jpg
-  check             finds mistakes by measuring: a face hidden behind a hand, a lamp, a table, under the caption or cut off; writing that can never be read; people who stand inside a table; camera still; shots too long or too fast; a last view that does not rest; people who do not act; too few sounds or special pictures
+  check             finds mistakes by measuring: a face hidden behind a hand, a lamp, a table, under the caption, smeared or cut off; a mouth behind a thing; writing that can never be read; people who stand inside a table; somebody who jumps in a flight; camera still; shots too long or too fast; a last view that does not rest; people who do not act; too few sounds or special pictures      [--voice 1.15] the same as if the voice were slower (.88 = faster): do it before the real voice is paid for
+  strip 47-47.7     every picture of the finished film (or of out/preview.mp4, whichever is newer) from there to there -> out/strip-*.jpg. Without seconds: all flights, whips, dives and shakes
   sound             events.json, music.wav, mix.wav                     [--music mood]
   render [all|3-5]  finished pictures shot by shot -> out/shots/NN.mp4  [--half] quick half size   [--again]      only new and changed shots are made
   join              all shots + sound -> NAME.mp4      [--half] the small ones -> out/preview.mp4
@@ -36,7 +38,7 @@ def run(*a, quiet=False, **k):
 
 
 class Page:  # the film in a hidden browser
-    def __init__(self, clip, scale=1.0):
+    def __init__(self, clip, scale=1.0, words=None):
         from playwright.sync_api import sync_playwright
         from snap import scripts, serve, short
         self.turn = Turn(); self.turn.__enter__(); bake(); self.pw = sync_playwright().start(); self.short = short; self.err = []; t0 = time.time()
@@ -46,7 +48,7 @@ class Page:  # the film in a hidden browser
             for f in scripts([*sorted(HERE.glob("sets-*.js")), HERE / "film.js", *[x for x in (clip.dir / "sets.js", clip.dir / "film.js") if x.exists()]]):
                 self.pg.add_script_tag(path=str(f))
                 if self.err: sys.exit(f"error in {f.name}: " + " | ".join(self.err)[:1500])
-            self.info = self.ask("([w, c]) => openFilm(w, c)", [clip.words(), {"scale": scale, "figs": 16, "arts": 16, **({"figW": 384, "figH": 576} if scale < .3 else {})}]); self.start = time.time() - t0
+            self.info = self.ask("([w, c]) => openFilm(w, c)", [words or clip.words(), {"scale": scale, "figs": 16, "arts": 16, **({"figW": 384, "figH": 576} if scale < .3 else {})}]); self.start = time.time() - t0
         except BaseException: self.close(); raise
 
     def ask(self, code, arg=None):
@@ -140,7 +142,7 @@ class Clip:
             i = self.info(); print(f"{i['title']}: {i['dur']:.1f} s, {len(i['plan'])} shots, places: {', '.join(i['sets'])}")
             for s in i["plan"]: print(f"{s['i']:3} {s['t']:6.2f} {s['end'] - s['t']:5.2f}s {s['come']:5} {s['set']:10} {' '.join(w['w'] for w in self.words()['words'] if s['t'] - .06 <= w['s'] < s['end'] - .06)[:110]}")
             print("captions:", " | ".join(c["text"] for c in i["chunks"]))
-            for x in i.get("typos", []): print("MISTAKE ", x)
+            for x in [*i.get("typos", []), *i.get("other", [])]: print("MISTAKE ", x)
 
     def pictures(self, moments, out, cols, w, scale, head=22):  # moments: [(t, text)]
         from PIL import Image, ImageDraw
@@ -161,16 +163,30 @@ class Clip:
             if x.startswith("s"):
                 a, z = (x[1:].split("-") * 2)[:2]
                 for s in shots[int(a):int(z) + 1]: o += [(s["t"] + (s["end"] - s["t"]) * u, f"#{s['i']} {s['t'] + (s['end'] - s['t']) * u:.2f}") for u in (.06, .5, .94)]
-            elif "-" in x[1:]: a, z = (float(v) for v in x.split("-", 1)); n = max(1, min(64, round((z - a) * 10))); o += [(a + (z - a) * i / n, f"{a + (z - a) * i / n:.2f}") for i in range(n + 1)]
+            elif "-" in x[1:]:
+                a, z = (float(v) for v in x.split("-", 1)); n = max(1, min(64, round((z - a) * 10))); o += [(a + (z - a) * i / n, f"{a + (z - a) * i / n:.2f}") for i in range(n + 1)]
+                if (z - a) * 10 > 66: print(f"{x}: {n + 1} pictures at most, so there is one for every {(z - a) / n:.2f} s. For all ten a second take 6 seconds at a time")
             else: o.append((float(x), x))
         return o
 
     def info(self):  # everything the film file says (shots, captions, sounds), kept in out/plan.json as long as nothing changed: no browser needed then
         f = self.out / "plan.json"; src = [self.dir / "film.js", self.dir / "words.json", HERE / "film.js", HERE / "doodle.js"] + ([self.dir / "sets.js"] if (self.dir / "sets.js").exists() else [])
         if not f.exists() or f.stat().st_mtime < max(x.stat().st_mtime for x in src):
-            self.out.mkdir(exist_ok=True)
-            with Page(self, .25) as p: f.write_text(json.dumps(p.info), "utf8")
+            self.out.mkdir(exist_ok=True); d = self.think("plan")
+            if d is None:
+                with Page(self, .25) as p: d = json.dumps(p.info)
+            f.write_text(d, "utf8")
         return json.loads(f.read_text("utf8"))
+
+    def think(self, *a):  # asks the film file without a browser. None = that did not work here (then the browser is asked)
+        self.words(); n = node(); r = subprocess.run([n, *(["--permission", "--allow-fs-read=*"] if "driver" in n else []), str(HERE / "where.js"), str(self.dir), *map(str, a)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf8", errors="replace"); t = r.stdout
+        if r.returncode or not t: return None
+        if t.startswith('{"err"'): raise RuntimeError(json.loads(t)["err"])
+        return t
+
+    def where(self, a):
+        if not a: sys.exit("where needs moments, for example: where 12.3 or where s4,7-7.5")
+        print((self.think(*a) or "that did not work, look at the picture with the step look").strip("\n"))
 
     def times(self): return self.info()["plan"]
 
@@ -180,6 +196,7 @@ class Clip:
 
     def sheets(self, a):
         S = self.times(); q = (a[0] if a and a[0][0].isdigit() else f"0-{len(S) - 1}").split("-"); S = S[int(q[0]):int(q[-1]) + 1]; W = self.words()["words"]
+        if not (a and a[0][0].isdigit()): self.tidy("sheet")
         for k in range(0, len(S), 6):
             m = [(s["t"] + (s["end"] - s["t"]) * u, f"#{s['i']} {s['t'] + (s['end'] - s['t']) * u:.2f} " + (" ".join(w["w"] for w in W if s["t"] - .06 <= w["s"] < s["end"] - .06) if j == 0 else "")) for s in S[k:k + 6] for j, u in enumerate((.12, .5, .92))]
             self.pictures(m, self.out / f"sheet-{S[k]['i']:02d}.jpg", 6, 260, .5)
@@ -190,6 +207,7 @@ class Clip:
         def row(L, title): return [(t, (title if i == 0 else "") + f" {t:.2f}") for i, t in enumerate(L)]
         R = [row([0, .07, .13, .2, .3, .4, .5, .6], "START"), row([max(0, last - 1.4 + .2 * i) for i in range(8)], "END")]
         for s in fly: R.append(row([s["t"] - 2 * one, s["t"] - one, s["t"], s["t"] + .1, s["t"] + .2, s["t"] + .27, s["t"] + .4, s["t"] + .6], f"#{s['i']}"))
+        self.tidy("joins")
         with Page(self, .5) as p:
             for k in range(0, len(R), 4):
                 sh = Image.new("RGB", (cols * w, len(R[k:k + 4]) * (h + 20)), "#15181f"); d = ImageDraw.Draw(sh)
@@ -203,9 +221,30 @@ class Clip:
                 f = self.out / f"joins-{k // 4 + 1}.jpg"; self.out.mkdir(exist_ok=True); sh.save(f, quality=90); print("->", f)
         print("\n".join(jump) if jump else "no flight begins with a jump"); print("Look at them: is the first picture sharp, does the last view stand still, does anybody or anything appear out of nothing?")
 
+    def tidy(self, kind):  # sheets of the version before are gone at once, so that nobody judges them by mistake
+        for f in self.out.glob(f"{kind}-*.jpg"): f.unlink(missing_ok=True)
+
+    def strip(self, a):  # the finished film picture by picture: a flight, a whip, a shake or a run can only be judged there
+        from PIL import Image, ImageDraw
+        F = [f for f in (self.film, self.out / "preview.mp4") if f.exists()]; S = self.times(); w, h, cols, most = 150, 266, 10, 60
+        if not F: sys.exit("there is no film yet: first render --half, sound, join --half")
+        f = max(F, key=lambda f: f.stat().st_mtime); R = [tuple(float(v) for v in (x.split("-") * 2)[:2]) for x in a[0].split(",")] if a and a[0][0].isdigit() else [(max(0, s["t"] - (.2 if s["come"] in ("whip", "dive") else .07)), s["t"] + .6) for s in S if s["come"] in ("fly", "whip", "dive")] + [(q, q + .5) for q in self.info().get("shakes", [])]; P, font = [], label(12)
+        for x, z in sorted(R):
+            x, z = round(x * FPS) / FPS, max(z, x + .5 / FPS); d = subprocess.run([ffmpeg(), "-v", "error", "-nostdin", "-ss", f"{max(0, x - .005):.4f}", "-i", str(f), "-t", f"{z - x + .5 / FPS:.4f}", "-vf", f"scale={w}:{h}:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE).stdout; b = w * h * 3
+            P += [(x + i / FPS, Image.frombytes("RGB", (w, h), d[i * b:(i + 1) * b])) for i in range(len(d) // b)]
+        if not P: sys.exit("no pictures at these seconds")
+        self.tidy("strip"); print(f"{f.name}: {len(P)} pictures")
+        for k in range(0, len(P), most):
+            L = P[k:k + most]; sh = Image.new("RGB", (cols * (w + 2), -(-len(L) // cols) * (h + 15)), "#15181f"); d = ImageDraw.Draw(sh)
+            for i, (t, im) in enumerate(L): x, y = i % cols * (w + 2), i // cols * (h + 15); sh.paste(im, (x, y + 14)); d.text((x + 2, y), f"{t:.2f}", fill="#ffd92e", font=font)
+            g = self.out / f"strip-{k // most + 1}.jpg"; sh.save(g, quality=88); print("->", g)
+        print("Look at them: a picture that is empty or half sharp in a whip, a face that is smeared for more than 0.3 s, a thing that is gone for one picture, something that jumps?")
+
     def check(self, a):
-        with Page(self, .25) as p: p.ask("async () => { await allSets(); return 1 }"); r = p.ask("() => inspect()"); L = p.ask("() => life()"); ch = p.info["chunks"]; W = self.words()["words"]
-        bad = []; d = [s["d"] for s in r]; T = sum(d); av = T / len(d); lo, hi = (1.2, 2) if T < 25 else (1.8, 3) if T < 45 else (2.1, 3); print(f"{len(r)} shots, {av:.1f} s on average (good: {lo:g} to {hi:g} s at this length), longest {max(d):.1f} s, camera moves {sum(s['speed'] * s['d'] for s in r) / T:.1f} pixels a picture")
+        k = self.opt(a, "--voice", 1.); other = None
+        if k != 1: other = self.think("words", k); other = json.loads(other) if other else {"duration": self.words()["duration"] * k, "words": [{**w, "s": w["s"] * k, "e": w["e"] * k} for w in self.words()["words"]]}; print(f"as if the voice took {k:g} times as long, every second sentence faster than the others:")
+        with Page(self, .25, other) as p: p.ask("async () => { await allSets(); return 1 }"); r = p.ask("() => inspect()"); L = p.ask("() => life()"); ch, dur, odd = p.info["chunks"], p.info["dur"], p.info["typos"]; W = (other or self.words())["words"]
+        bad = [*odd]; d = [s["d"] for s in r]; T = sum(d); av = T / len(d); lo, hi = (1.2, 2) if T < 25 else (1.8, 3) if T < 45 else (2.1, 3); print(f"{len(r)} shots, {av:.1f} s on average (good: {lo:g} to {hi:g} s at this length), longest {max(d):.1f} s, camera moves {sum(s['speed'] * s['d'] for s in r) / T:.1f} pixels a picture")
         if av < lo: bad.append(f"too fast: {len(r)} shots in {T:.0f} s, at most {int(T / lo)}. Join two that tell the same thing")
         if av > hi + .05: bad.append(f"too slow: {len(r)} shots in {T:.0f} s, at least {int(T / hi) + 1}")
         for s in r:
@@ -216,19 +255,27 @@ class Clip:
             if s["underCaption"] > .3: bad.append(f"{n}: a face is under the caption {s['underCaption']:.0%} of the time")
             if s["behind"] > (.45 if s["by"] and all("own hand" in b for b in s["by"]) else .25): bad.append(f"{n}: a face that matters is hidden {s['behind']:.0%} of the time: {', '.join(s['by'])}" + (". A gag? Then the thing sinks before the word that belongs to the face" if "own hand" in "".join(s["by"]) else ""))
             if s["crowd"] > 3 and s["crowdHidden"] > .55: print(f"  look  {n}: {s['crowdHidden']:.0%} of the faces in the crowd are hidden. Meant? If not: pull the rows apart or lift the camera")
+            if s["smeared"] >= .4: bad.append(f"{n}: the face of {' and '.join(s['who'])} is smeared for {s['smeared']:.1f} s, the camera flies past it. Let the camera stand or go slower there")
+            for q in s["lips"]: (bad.append if q["sec"] >= .8 else lambda m: print("  look  " + m))(f"{n}: {q['k']} for {q['sec']:.1f} s. The mouth carries the face: hold the thing lower or further out")
+            for q in s["unseen"] if s["crowd"] < 4 else []: print(f"  look  {n}: {q}, nearly all the time. Give this one a free place or leave it out")
+            for q in s["jumps"]:
+                if q["share"] > .05 and q["speed"] < 60 or q["share"] > .08 and q["speed"] < 120: bad.append(f"{n}: at {q['T']:.2f}, {q['where']} of the flight, {q['share']:.0%} of the picture change at once and the camera is slow enough to see it" + (": " + ", ".join(q["who"][:3]) if q["who"] else " (a thing of the place, or somebody's pose)") + ". Let it come or go by a movement of its own, or stand still through the flight")
+            for q in s["onWriting"]: (bad.append if q["last"] else lambda m: print("  look  " + m))(f"{n}: the caption lies on the writing \"{q['text'][:30]}\" for {q['sec']:.1f} s" + (", and those are the last words of the film" if q["last"] else "") + ". Move the camera or the paper until a plain stripe is there")
+            for q in {x: 1 for x in s["short"] if s["short"].count(x) < 3}:
+                if not any(q in r[j]["texts"] for j in (s["i"] - 1, s["i"] + 1) if 0 <= j < len(r)): print(f"  look  {n}: \"{q[:40]}\" is in the picture for less than half a second. Nobody reads that")
             for w in s["words"]: bad.append(f"{n}: \"{w['text'][:40]}\" can never be read whole for 0.4 s: " + {"cap": "it lies under the caption, keep it above 0.64 of the height", "hid": "something stands before it", "out": "the edge of the picture cuts it"}[w["why"]])
             for c in s["cuts"]: print(f"  look  {n}: something goes through {c['id']} {c['y']} m above the feet. Meant (bath, grave, window sill)? If not: a person is a flat card, move it 0.15 m before or behind the table")
             if s.get("samePlace"): print(f"  hint  {n}: dissolve inside the same place, the model flies there (come: 'fly')")
             if s["outside"] > .5: bad.append(f"{n}: a face is outside the picture {s['outside']:.0%} of the time (put minor: true on figures that may be cut)")
         two = [str(s["i"]) for s in r if s["pair"]]; rest, need = r[-1]["rest"], 1.2 if T > 25 else .6
         if len(two) > 2 and len(two) > len(r) / 4: bad.append(f"{len(two)} of {len(r)} shots have the same build, two people side by side at eye height (shots {' '.join(two)}): show some over the shoulder, from below, from above, or one face alone")
-        if rest < need: bad.append(f"the last view stands still for only {rest:.1f} s, it needs {need:g}: let the camera land before the last word, or raise \"duration\" in words.json by {need - rest:.1f} (then sound again)")
+        if rest < need: bad.append(f"the last view stands still for only {rest:.1f} s, it needs {need:g}: let the camera land before the last word, or write rest: {max(0, dur - W[-1]['e']) + need - rest:.2f} behind title in film({{ ... }}) (seconds after the last word), then sound again")
         if sum(len(c["text"].split()) for c in ch) != len(W): bad.append("not every word has a caption")
         print(f"life: {L['faces']:.1f} changes of face a second (our examples: 1.4 and 2.6), {L['sfx']:.1f} sounds a shot (4.6 and 3.6), special pictures: {', '.join(L['special']) or 'none'}"); dull = [str(s["i"]) for s in L["shots"] if s["people"] and s["faces"] < .5 and s["d"] > 1]
         if L["faces"] < 1.2: bad.append("the people hardly act: a face that matters changes about every half second" + (f", nothing happens in the faces of shots {' '.join(dull)}" if dull else ""))
         if L["sfx"] < 3: bad.append("too few sounds: every movement that one sees is heard, three to five in a shot")
         if len(L["special"]) < (1 if sum(d) < 25 else 3): bad.append("too few of the ten special pictures (docs/SHOTS.md): a clip under 25 s needs one or two, a longer one at least three")
-        fast = len(W) / max(.1, self.words()["duration"]); print(f"{len(W)} words, {fast:.1f} a second (the model: 3.4 to 4.2)")
+        fast = len(W) / max(.1, dur); print(f"{len(W)} words, {fast:.1f} a second (the model: 3.4 to 4.2)")
         print("\n".join(bad) if bad else "nothing found"); return bad
 
     def sound(self, a):
@@ -338,6 +385,6 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["names"]: n = node(); sys.exit(subprocess.call([n, *(["--permission", "--allow-fs-read=*"] if "driver" in n else []), str(HERE / "names.js"), *sys.argv[2:]]))  # may read, but not write or start anything: the places of a clip are a program
     if len(sys.argv) < 3: sys.exit(__doc__)
     c, step = Clip(sys.argv[1]), sys.argv[2]; go = getattr(c, {"words": "words_", "voice": "voice_"}.get(step, step), None)
-    if step not in "new pc tags voice take draft words plan look sheets joins check sound render join final all".split(): sys.exit(__doc__)
+    if step not in "new pc tags voice take draft words plan where look sheets joins check strip sound render join final all".split(): sys.exit(__doc__)
     try: go(sys.argv[3:])
     except RuntimeError as e: sys.exit("ERROR " + str(e))
