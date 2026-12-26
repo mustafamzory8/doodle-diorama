@@ -21,7 +21,7 @@ claude plugin install doodle-diorama@doodle-diorama
 
 Then start a new session. The plugin is there in the terminal, in the Code tab of the desktop app and in VS Code. Inside a terminal session one line is enough: `/plugin install doodle-diorama --marketplace mustafamzory8/doodle-diorama`
 
-Only the desktop app and no `claude` command? Open [Customize, Plugins](https://claude.ai/customize/plugins), choose Add, Add marketplace, and enter `mustafamzory8/doodle-diorama`.
+Only the desktop app and no `claude` command? Open [Customize, Plugins](https://claude.ai/customize/plugins), choose Add, Add marketplace, and enter `https://github.com/mustafamzory8/doodle-diorama`. Or without GitHub: download [doodle-diorama.zip](https://github.com/mustafamzory8/doodle-diorama/releases/latest/download/doodle-diorama.zip) and choose Add, Upload plugin.
 
 For the voice, sign in to ElevenLabs once: type `/mcp` and choose `elevenlabs`, or in a terminal:
 
@@ -92,6 +92,7 @@ Before you remove it, tell Claude *"remove the Doodle Diorama set-up"*: it delet
 | | |
 |---|---|
 | `git` not found while installing | install [Git](https://git-scm.com), then try again |
+| "Cannot access repository" or "Repository not found or not accessible" | This project is public: nobody has to be invited, and it does not need the Claude GitHub App. Check the spelling, `mustafamzory8/doodle-diorama`. The *Organization settings* of a Team or Enterprise plan accept only private and internal repositories: add it on your own [plugins page](https://claude.ai/customize/plugins) instead, use the two commands above, or upload [doodle-diorama.zip](https://github.com/mustafamzory8/doodle-diorama/releases/latest/download/doodle-diorama.zip) |
 | No Python | Windows: `winget install -e --id Python.Python.3.12`. Mac: `brew install python@3.12`. Linux: your package manager, with `python3-venv` |
 | Linux: the hidden browser does not start | once: `sudo ~/.cache/doodle-diorama/python/bin/python -m playwright install-deps chromium`, then the set-up again |
 | ElevenLabs says 402 | the voice library needs a paid plan |
@@ -124,7 +125,7 @@ The plugin collects nothing and has no server of its own. The films are drawn on
 
 **Doodle Diorama** إضافة لـ Claude Code: تعطيه قصة، ويعطيك فيديو عمودي جاهز. شخصيات مرسومة مسطحة تمثّل داخل أماكن ثلاثية الأبعاد، مع صوت معلّق طبيعي بالذكاء الاصطناعي (ElevenLabs) وكلمات على الشاشة وموسيقى وأصوات.
 
-1. **التنصيب:** انسخ السطرين الموجودين فوق في قسم Install إلى الـ terminal، ثم ابدأ جلسة جديدة في Claude Code.
+1. **التنصيب:** انسخ السطرين الموجودين فوق في قسم Install إلى الـ terminal، ثم ابدأ جلسة جديدة في Claude Code. إذا قال لك إن المستودع غير متاح: نزّل [doodle-diorama.zip](https://github.com/mustafamzory8/doodle-diorama/releases/latest/download/doodle-diorama.zip) وارفعه من [صفحة الإضافات](https://claude.ai/customize/plugins): Add ثم Upload plugin.
 2. **الصوت:** سجّل دخولك في ElevenLabs مرة واحدة: اكتب `/mcp` واختر `elevenlabs`. صوت Jarnathan يحتاج اشتراكًا مدفوعًا في ElevenLabs، وأصغر اشتراك يكفي.
 3. **أول مقطع:** اكتب: «سوي مقطع Doodle Diorama عن …». في أول مرة ينزّل Claude كل المتطلبات بنفسه (حوالي 400 ميغا وعشر دقائق).
 
